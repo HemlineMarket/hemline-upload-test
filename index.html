@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Hemline Upload Test</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body { font-family: system-ui, Arial; margin: 2rem; }
+      button { padding: .6rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Upload to Supabase</h1>
+    <input id="file" type="file" accept="image/*" />
+    <button id="upload">Upload</button>
+    <div id="out" style="margin-top:1rem;"></div>
+
+    <script type="module">
+      import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+      const supabase = createClient(
+        "https://clkizksbvxjkoatdajgd.supabase.co",
+        "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNsa2l6a3Nidnhqa29hdGRhamdkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ2ODAyMDUsImV4cCI6MjA3MDI1NjIwNX0.m3wd6UAuqxa7BpcQof9mmzd8zdsmadwGDO0x7-nyBjI"
+      );
+
+      const btn = document.querySelector("#upload");
+      const out = document.querySelector("#out");
+
+      btn.addEventListener("click", async () => {
+        const file = document.querySelector("#file").files[0];
+        if (!file) {
+          out.textContent = "Choose a file first.";
+          return;
+        }
+
+        const path = `${crypto.randomUUID()}/${file.name}`;
+        const { error } = await supabase
+          .storage
+          .from("listing-images")
+          .upload(path, file, { upsert: false });
+
+        if (error) {
+          out.textContent = "Upload error: " + error.message;
+          return;
+        }
+
+        const { data: pub } = supabase
+          .storage
+          .from("listing-images")
+          .getPublicUrl(path);
+        out.innerHTML = `Uploaded! <a href="${pub.publicUrl}" target="_blank">View image</a>`;
+      });
+    </script>
+  </body>
+</html>
